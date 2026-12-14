@@ -59,3 +59,7 @@ export function locationsReducer(state: SavedLocation[], action: LocationsAction
     }
   }
 }
+
+export function initLocationsState(persisted: SavedLocation[]): SavedLocation[] {
+  return persisted.map((item) => (item.status === 'loading' ? { ...item, status: 'idle' } : item));
+}

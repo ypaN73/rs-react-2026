@@ -55,3 +55,35 @@
 - **Decision & justification:** Kept behavior-focused assertions on the returned state, while retaining reference checks for duplicate/missing-ID and no-op paths. The test suite validated the reducer independently of React and network code.
 - **Concepts explained:** Vitest verifies the reducer contract: actual state output, payload application, unchanged previous state, and stable references for no-op operations.
 - **TODO:** Add a direct default/unknown-action test through a type-safe test cast if required by the strategy, and proceed to the custom-hook or UI decision point.
+
+## 2026-12-14 — useLocalStorage custom-hook boundary
+
+- **Did:** Chose the architecture for persistence; no implementation code was written yet.
+- **Options considered:** A generic reusable `useLocalStorage<T>` versus a locations-specific hook that owns `SavedLocation` normalization. Reading referenced `docs/hooks.md` → _Custom Hooks_.
+- **Decision & justification:** Selected the generic `useLocalStorage<T>` hook. It remains reusable and independent of the `SavedLocation` structure, while loading-status normalization can stay as a separate pure function near the reducer and be tested directly.
+- **Concepts explained:** A custom hook extracts storage read/write and effect behavior; domain-specific recovery of stale statuses is better kept separate when that recovery belongs to saved-location initialization rather than generic storage.
+- **TODO:** Implement `useLocalStorage<T>(key, initialValue)` with safe read/write behavior, then add a pure normalization function for resetting `loading` locations to `idle`.
+
+## 2026-12-14 — useLocalStorage contract
+
+- **Did:** Chose the API shape for the reusable local-storage hook; no implementation code was written yet.
+- **Options considered:** A `useState`-like `[value, setValue]` tuple versus an additional `removeValue` method.
+- **Decision & justification:** Selected the minimal `[value, setValue]` contract. It mirrors `useState`, does not add functionality outside the task requirements, and keeps the hook signature and tests simpler.
+- **Concepts explained:** The setter can retain standard React state behavior while a persistence effect synchronizes the current value to `localStorage`.
+- **TODO:** Implement `useLocalStorage<T>(key, initialValue)` and tests for initial read, writes, malformed storage, and missing keys.
+
+## 2026-12-14 — useLocalStorage implementation
+
+- **Did:** Added generic `src/hooks/useLocalStorage.ts` with a safe JSON read in `useState`, writes through `useEffect`, and `try/catch` handling; added isolated hook tests in `src/hooks/useLocalStorage.test.ts`.
+- **Options considered:** A generic read/write hook with the `[value, setValue]` contract versus domain-specific storage behavior.
+- **Decision & justification:** Implemented the generic hook as planned, keeping storage mechanics reusable and SavedLocation normalization outside it.
+- **Concepts explained:** Lazy `useState` initialization performs localStorage reads once on initial render, while `useEffect` persists state after the value or key changes.
+- **TODO:** Run the hook tests, add normalization for stale `loading` locations, and integrate persistence with reducer initialization.
+
+## 2026-12-14 — useLocalStorage tests passed
+
+- **Did:** Ran `pnpm test`; all 3 test files and 12 tests passed, including the `useLocalStorage` tests.
+- **Options considered:** No implementation options at this validation step; the test scope remained reading missing/invalid/valid storage and updating persisted state.
+- **Decision & justification:** The generic hook implementation passed the isolated hook tests without requiring component or network dependencies.
+- **Concepts explained:** Lazy state initialization reads storage before the first render, and effect-based persistence writes after state changes.
+- **TODO:** Integrate stale-status normalization and reducer initialization, then test that integration.

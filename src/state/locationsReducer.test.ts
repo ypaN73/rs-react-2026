@@ -1,5 +1,5 @@
 import type { SavedLocation } from '../types/weather';
-import { initialLocationsState, locationsReducer } from './locationsReducer';
+import { initialLocationsState, initLocationsState, locationsReducer } from './locationsReducer';
 
 const mockLocation: SavedLocation = {
   id: 'loc-1',
@@ -97,5 +97,12 @@ describe('locationsReducer — unknown id and default action', () => {
         payload: { id: 'missing', error: 'Err' },
       }),
     ).toBe(state);
+  });
+  it('resets loading status to idle on initLocationsState', () => {
+    const loadingItem: SavedLocation = { ...mockLocation, status: 'loading' };
+    const initialized = initLocationsState([loadingItem, mockLocation]);
+
+    expect(initialized[0].status).toBe('idle');
+    expect(initialized[1].status).toBe('idle');
   });
 });
