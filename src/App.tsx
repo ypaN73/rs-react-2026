@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from 'react';
 
 import { WeatherDashboard } from './components/WeatherDashboard';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useLocationsRefetch } from './hooks/useLocationsRefetch';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
@@ -27,16 +28,18 @@ export function App() {
   }, [locations, setPersistedLocations]);
 
   return (
-    <WeatherDashboard
-      locations={locations}
-      searchResult={weatherSearch.result}
-      searchUnits={weatherSearch.units}
-      isSearching={weatherSearch.isSearching}
-      searchError={weatherSearch.error}
-      onSearch={weatherSearch.search}
-      onSave={actions.handleSave}
-      onRefetch={actions.handleRefetch}
-      onRemove={actions.handleRemove}
-    />
+    <ErrorBoundary>
+      <WeatherDashboard
+        locations={locations}
+        searchResult={weatherSearch.result}
+        searchUnits={weatherSearch.units}
+        isSearching={weatherSearch.isSearching}
+        searchError={weatherSearch.error}
+        onSearch={weatherSearch.search}
+        onSave={actions.handleSave}
+        onRefetch={actions.handleRefetch}
+        onRemove={actions.handleRemove}
+      />
+    </ErrorBoundary>
   );
 }

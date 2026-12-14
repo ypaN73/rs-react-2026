@@ -183,3 +183,35 @@
 - **Decision & justification:** Extracted search and saved-location refetch behavior into custom hooks, extracted presentation into `WeatherDashboard`, and kept reducer dispatch callbacks in a small action hook. This removes lint size warnings and separates network, state, and presentation concerns.
 - **Concepts explained:** Custom hooks own effect lifecycles and controllers; `App` composes hooks and components; controller maps cancel individual location requests on removal/unmount and prevent duplicate in-flight fetches.
 - **TODO:** Add hook/component tests for search aborts and saved-location refetch behavior, then proceed to the Error Boundary and final UI coverage.
+
+## 2026-12-14 — Error Boundary design
+
+- **Did:** Selected the Error Boundary placement, fallback behavior, logging, and test-trigger design for Feature 7; no boundary code was written before this entry.
+- **Options considered:** Wrapping `WeatherDashboard` from `App`, placing the boundary in `main.tsx` around the entire app, or keeping boundaries near a single feature subtree.
+- **Decision & justification:** Wrap `WeatherDashboard` inside `App` so render failures show a clear dashboard fallback without crashing the rest of the application shell. The fallback displays a message and `Try again` button that resets `hasError`; `componentDidCatch` logs through `console.error`.
+- **Concepts explained:** Error Boundaries catch descendant render/lifecycle errors, while event/network errors remain handled by normal UI state. The test trigger is a child component that throws during render to demonstrate the boundary.
+- **TODO:** Create `src/components/ErrorBoundary.tsx`, add the render-error trigger, wrap `WeatherDashboard`, and test fallback/retry behavior.
+
+## 2026-12-14 — Error Boundary testing strategy
+
+- **Did:** Chose behavior-focused tests for `ErrorBoundary` in `src/components/ErrorBoundary.test.tsx`; no test file was created before this entry.
+- **Options considered:** Testing internal `hasError`/state values versus asserting visible fallback and retry behavior through RTL.
+- **Decision & justification:** Test only user-visible behavior: normal child content renders, the trigger or a throwing child shows the fallback and `console.error` is called, and `Try again` restores normal child rendering.
+- **Concepts explained:** React class state is an implementation detail; RTL assertions verify that UI behavior changes in the DOM and that logging occurs, while `console.error` is mocked to keep test output clean.
+- **TODO:** Implement the test file with stable mocks/restoration and run Vitest plus coverage.
+
+## 2026-12-14 — Error Boundary implemented
+
+- **Did:** Created `src/components/ErrorBoundary.tsx`, added `RenderErrorTrigger`, and wrapped `WeatherDashboard` in `App` with the boundary.
+- **Options considered:** A whole-app boundary in `main.tsx` versus a dashboard subtree boundary in `App`.
+- **Decision & justification:** Kept the boundary around `WeatherDashboard` as selected, with fallback UI and `Try again`; `componentDidCatch` logs errors, and the trigger throws during render to demonstrate the fallback.
+- **Concepts explained:** `getDerivedStateFromError` updates fallback state, `componentDidCatch` logs render failures, and retry state remounts the wrapped children.
+- **TODO:** Add Error Boundary tests for fallback, logging, retry, and trigger behavior, then run coverage and address remaining Feature 8 gaps.
+
+## 2026-12-14 — Error Boundary tests passed
+
+- **Did:** Added behavior-focused tests in `src/components/ErrorBoundary.test.tsx` and ran `pnpm format:fix && pnpm lint && pnpm test`.
+- **Options considered:** State-focused assertions versus visible fallback/trigger/retry behavior.
+- **Decision & justification:** Tests assert normal rendering, visible fallback text, mocked `console.error` calls, trigger-induced failure, and successful retry. They avoid inspecting internal `hasError` state.
+- **Concepts explained:** RTL verifies the boundary from the user-visible contract; a mocked `console.error` preserves clean test output while proving logging behavior.
+- **TODO:** Run coverage, add remaining component/hook/API tests for Feature 8 thresholds, and prepare final build/deployment checks.

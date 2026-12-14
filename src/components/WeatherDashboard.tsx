@@ -3,6 +3,7 @@ import { SavedLocations } from './SavedLocations';
 import { WeatherCard } from './WeatherCard';
 import type { CityWeather } from '../api/weatherApi';
 import type { SavedLocation, Units } from '../types/weather';
+import { RenderErrorTrigger } from './ErrorBoundary';
 
 interface WeatherDashboardProps {
   locations: SavedLocation[];
@@ -28,6 +29,7 @@ export function WeatherDashboard(props: WeatherDashboardProps) {
   return (
     <main>
       <h1>Weather Dashboard</h1>
+      <RenderErrorTrigger />
       <SearchBar onSubmit={props.onSearch} />
       {props.isSearching && <output>Loading weather…</output>}
       {props.searchError && <p role="alert">{props.searchError}</p>}
