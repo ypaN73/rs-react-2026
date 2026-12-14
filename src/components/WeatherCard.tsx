@@ -11,13 +11,15 @@ interface WeatherCardProps {
 
 export function WeatherCard({ cityWeather, units, isSaved, onSave }: WeatherCardProps) {
   return (
-    <article>
+    <article className="weather-card">
       <h2>{cityWeather.name}</h2>
-      <p>{formatTemperature(cityWeather.weather.tempC, units)}</p>
+      <p className="temp">{formatTemperature(cityWeather.weather.tempC, units)}</p>
       <p>{getWeatherDescription(cityWeather.weather.code)}</p>
-      <button type="button" onClick={onSave} disabled={isSaved}>
-        {isSaved ? 'Saved' : 'Save location'}
-      </button>
+      <div className="card-actions">
+        <button type="button" onClick={onSave} disabled={isSaved}>
+          {isSaved ? 'Saved' : 'Save location'}
+        </button>
+      </div>
     </article>
   );
 }

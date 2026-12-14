@@ -1,11 +1,12 @@
 import { useEffect, useReducer } from 'react';
 
-import { WeatherDashboard } from './components/WeatherDashboard';
+import './App.css';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { WeatherDashboard } from './components/WeatherDashboard';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useLocationsRefetch } from './hooks/useLocationsRefetch';
-import { useWeatherSearch } from './hooks/useWeatherSearch';
 import { useWeatherDashboardActions } from './hooks/useWeatherDashboardActions';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
 import { initLocationsState, locationsReducer } from './state/locationsReducer';
 import type { SavedLocation } from './types/weather';
 

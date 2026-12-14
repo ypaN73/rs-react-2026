@@ -9,38 +9,43 @@ interface SavedLocationsProps {
 
 export function SavedLocations({ locations, onRefetch, onRemove }: SavedLocationsProps) {
   if (locations.length === 0) {
-    return <p>No saved locations yet.</p>;
+    return <p className="status-text">No saved locations yet.</p>;
   }
 
   return (
-    <ul>
+    <ul className="saved-list">
       {locations.map((location) => (
-        <li key={location.id}>
+        <li key={location.id} className="saved-item">
           <h3>{location.name}</h3>
 
-          {location.status === 'loading' && <p>Loading weather…</p>}
+          {location.status === 'loading' && <p className="status-text">Loading weather…</p>}
 
           {location.status === 'error' && (
-            <p role="alert">{location.error ?? 'Could not load weather.'}</p>
+            <p className="alert" role="alert">
+              {location.error ?? 'Could not load weather.'}
+            </p>
           )}
 
           {(location.status === 'success' || location.status === 'idle') && location.weather && (
             <>
-              <p>{formatTemperature(location.weather.tempC, location.units)}</p>
+              <p className="temp">{formatTemperature(location.weather.tempC, location.units)}</p>
               <p>{getWeatherDescription(location.weather.code)}</p>
             </>
           )}
 
-          <button
-            type="button"
-            onClick={() => onRefetch(location.id)}
-            disabled={location.status === 'loading'}
-          >
-            Refetch
-          </button>
-          <button type="button" onClick={() => onRemove(location.id)}>
-            Remove
-          </button>
+          <div className="card-actions">
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onRefetch(location.id)}
+              disabled={location.status === 'loading'}
+            >
+              Refetch
+            </button>
+            <button type="button" className="danger" onClick={() => onRemove(location.id)}>
+              Remove
+            </button>
+          </div>
         </li>
       ))}
     </ul>

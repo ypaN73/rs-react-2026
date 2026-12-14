@@ -33,12 +33,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <main>
-          <h1>Weather Dashboard unavailable</h1>
-          <p>Something went wrong while rendering the dashboard.</p>
-          <button type="button" onClick={this.handleRetry}>
-            Try again
-          </button>
+        <main className="dashboard">
+          <div className="error-fallback">
+            <h1>Weather Dashboard unavailable</h1>
+            <p>Something went wrong while rendering the dashboard.</p>
+            <button type="button" onClick={this.handleRetry}>
+              Try again
+            </button>
+          </div>
         </main>
       );
     }
@@ -55,7 +57,7 @@ export function RenderErrorTrigger() {
   }
 
   return (
-    <button type="button" onClick={() => setShouldThrow(true)}>
+    <button type="button" className="danger" onClick={() => setShouldThrow(true)}>
       Simulate render error
     </button>
   );
