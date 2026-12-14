@@ -87,3 +87,27 @@
 - **Decision & justification:** The generic hook implementation passed the isolated hook tests without requiring component or network dependencies.
 - **Concepts explained:** Lazy state initialization reads storage before the first render, and effect-based persistence writes after state changes.
 - **TODO:** Integrate stale-status normalization and reducer initialization, then test that integration.
+
+## 2026-12-14 — Stale-status normalization location
+
+- **Did:** Chose where saved-location status normalization belongs; no normalization or feature code was implemented yet.
+- **Options considered:** Normalizing `loading` statuses inside the generic persistence hook versus using a separate pure `initLocationsState` function next to the reducer.
+- **Decision & justification:** Keep `initLocationsState` beside `locationsReducer` in `src/state/locationsReducer.ts`. This preserves the generic `useLocalStorage<T>` contract and keeps all saved-location status logic together for unit testing.
+- **Concepts explained:** Domain initialization belongs in the state module, while generic storage should only read and persist typed values.
+- **TODO:** Before implementation, define the search/fetch behavior and test strategy, then implement normalization and reducer integration in small steps.
+
+## 2026-12-14 — Fetch cancellation strategy
+
+- **Did:** Selected the fetch-cleanup approach and prepared `src/api/weatherApi.ts`; no API implementation was written before this entry.
+- **Options considered:** `AbortController` cancellation, stale-response ignore flags, or fetches without cleanup. Reading referenced `docs/hooks.md` → `useEffect` cleanup guidance.
+- **Decision & justification:** Use `AbortController`: pass `signal` to `fetch` and call `controller.abort()` from the effect cleanup. This cancels superseded requests and requests after unmount, protects stale responses, and allows testing through `signal.aborted`.
+- **Concepts explained:** Cleanup runs when dependencies change or the component unmounts; aborting the same request prevents an unnecessary network response and keeps state updates from running for stale requests.
+- **TODO:** Implement a typed Open-Meteo API module, then design the search effect and loading/error UI around it.
+
+## 2026-12-14 — Search form state and trigger
+
+- **Did:** Chose the search form state model and prepared `src/components/SearchBar.tsx`; no component implementation was written before this entry.
+- **Options considered:** Keeping city and units in `App`, using a single search form state, or separate controlled input state in `SearchBar` plus a request object in `App`.
+- **Decision & justification:** `SearchBar` owns controlled `cityInput` and `units` state and submits both values. `App` owns `searchRequest` with `city`, `units`, and `requestId`, plus `searchResult`, `isSearching`, and `searchError`, so repeated submissions can retrigger the effect and stale requests can be aborted.
+- **Concepts explained:** Controlled inputs keep form values in React state; `requestId` distinguishes identical repeated submissions, allowing `useEffect` dependencies to rerun the fetch.
+- **TODO:** Implement `SearchBar`, then integrate its submit callback with the search effect and add tests for input, units, and submit behavior.
