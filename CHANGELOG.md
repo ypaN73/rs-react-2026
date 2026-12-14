@@ -127,3 +127,59 @@
 - **Decision & justification:** Export `getWeatherDescription(code)` and `formatTemperature(tempC, units)` from `src/utils/weatherFormat.ts`. Keep status rendering in each `SavedLocation` item in `SavedLocations`, with `onRefetch(id)` and `onRemove(id)` callbacks passed by props.
 - **Concepts explained:** Shared pure formatting helpers avoid duplicated Celsius/Fahrenheit and weather-code logic; presentational components receive data and callbacks rather than owning fetch or persistence state.
 - **TODO:** Replace duplicate formatting in `WeatherCard`, implement saved cards for loading/error/weather states, and add focused component tests.
+
+## 2026-12-14 — Persistence integration with reducer
+
+- **Did:** Selected the first integration step for `App.tsx`: initialize reducer state from `useLocalStorage` and synchronize changed locations back to storage with `useEffect`.
+- **Options considered:** Persistence effect and normalized reducer initialization, direct writes from action handlers, or reducer initialization without synchronization.
+- **Decision & justification:** Use `useLocalStorage<SavedLocation[]>('saved-locations', [])`, initialize `useReducer(locationsReducer, persistedLocations, initLocationsState)`, and use a `locations` effect to call `setPersistedLocations(locations)`. The reducer stays pure and browser persistence happens automatically after state changes.
+- **Concepts explained:** Lazy reducer initialization accepts persisted domain data and normalizes stale statuses once; a persistence effect observes the resulting collection and writes it without mixing storage side effects into reducer transitions.
+- **TODO:** Implement only persistence integration in `App.tsx`, validate, then add search fetching in a separate step.
+
+## 2026-12-14 — Persistence integration complete
+
+- **Did:** Integrated `useLocalStorage<SavedLocation[]>` and `useReducer` in `src/App.tsx`; locations now initialize through `initLocationsState` and persist through a `useEffect` on changes.
+- **Options considered:** Persistence writes inside reducer/action handlers versus a collection synchronization effect in `App`.
+- **Decision & justification:** Kept writes in `App`'s effect because it preserves a pure reducer and makes storage synchronization follow the resulting collection state automatically.
+- **Concepts explained:** `useReducer` owns collection transitions, `useLocalStorage` owns browser persistence mechanics, and `initLocationsState` owns stale-status recovery.
+- **TODO:** Integrate the search form and search `useEffect` with `AbortController`, then add saved-location refetch effects and UI callbacks.
+
+## 2026-12-14 — Search request state
+
+- **Did:** Chose the search trigger state shape and prepared the search integration in `App.tsx`; no search effect was implemented before this entry.
+- **Options considered:** Separate `city`/`units`/counter states versus one `searchRequest` object containing `city`, `units`, and `requestId`.
+- **Decision & justification:** Store a single `{ city, units, requestId }` object in `useState`. It updates all search parameters atomically and makes even a repeated identical submission trigger the effect through a new `requestId`.
+- **Concepts explained:** The effect depends on the whole request object, while `AbortController` cleanup cancels a superseded or unmounted search.
+- **TODO:** Integrate `SearchBar`, search loading/result/error state, and the aborted-fetch effect in `App.tsx`.
+
+## 2026-12-14 — Search effect integration
+
+- **Did:** Integrated `SearchBar`, `searchRequest`, loading/result/error state, `AbortController` cancellation, save dispatch, and `WeatherCard` in `src/App.tsx`.
+- **Options considered:** Starting fetch synchronously in submit versus triggering fetch from a request-object effect; deriving loading state from submission versus storing it separately.
+- **Decision & justification:** Kept a request-object effect with `AbortController` cleanup and set loading/result/error in the submit handler plus effect completion, so each submitted request starts once and superseded requests are aborted.
+- **Concepts explained:** Search state separates form input from submitted requests, and the effect cleanup aborts the prior request when `searchRequest` changes or the component unmounts.
+- **TODO:** Extract search/refetch logic if needed to address the remaining App size lint warning, then integrate SavedLocations and test UI behavior.
+
+## 2026-12-14 — Saved-location refetch integration
+
+- **Did:** Prepared integration of `SavedLocations` and a dedicated `useLocationsRefetch` hook for loading-state fetches.
+- **Options considered:** Keeping refetch effects in `App` versus extracting them into a custom hook; using one controller per location versus a shared controller.
+- **Decision & justification:** Extract the loading-location effect into `src/hooks/useLocationsRefetch.ts` and keep `Map<string, AbortController>` there. Each location gets an independent controller, avoiding duplicate fetches and allowing remove/unmount cancellation.
+- **Concepts explained:** The hook starts requests for locations whose status changes to `loading`, dispatches success/failure, and removes or aborts controllers when locations disappear or the hook unmounts.
+- **TODO:** Implement the hook and App callbacks, then validate formatting, lint, and tests.
+
+## 2026-12-14 — Weather search hook extraction
+
+- **Did:** Extracted search-state and request-effect responsibilities to the custom-hook boundary; no hook file existed before this entry.
+- **Options considered:** Keeping search effects in `App`, extracting search into `useWeatherSearch`, or adding a generic abortable-request hook.
+- **Decision & justification:** Implement `useWeatherSearch` in `src/hooks/useWeatherSearch.ts`. It owns the request object, loading/result/error state, `AbortController`, and repeated-submit counter, keeping network behavior isolated and `App` focused on composition.
+- **Concepts explained:** A custom hook is appropriate because search fetch lifecycle and cleanup are reusable stateful behavior; `App` should consume its result and trigger method without owning controller details.
+- **TODO:** Implement `useWeatherSearch`, simplify `useLocationsRefetch`, and reduce `App.tsx` to persistence, composition, and callbacks.
+
+## 2026-12-14 — Search/refetch hooks integrated
+
+- **Did:** Added `useWeatherSearch`, integrated `useLocationsRefetch`, extracted dashboard actions, and reduced `App.tsx` to orchestration plus persistence synchronization.
+- **Options considered:** Keeping search/refetch logic in `App`, extracting only search, or extracting both effects and callbacks.
+- **Decision & justification:** Extracted search and saved-location refetch behavior into custom hooks, extracted presentation into `WeatherDashboard`, and kept reducer dispatch callbacks in a small action hook. This removes lint size warnings and separates network, state, and presentation concerns.
+- **Concepts explained:** Custom hooks own effect lifecycles and controllers; `App` composes hooks and components; controller maps cancel individual location requests on removal/unmount and prevent duplicate in-flight fetches.
+- **TODO:** Add hook/component tests for search aborts and saved-location refetch behavior, then proceed to the Error Boundary and final UI coverage.
