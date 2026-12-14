@@ -1,6 +1,6 @@
-import { useEffect, useRef, type Dispatch } from "react";
-import { fetchWeatherByCoords } from "../api/weatherApi";
-import type { LocationsAction, SavedLocation } from "../types/weather";
+import { useEffect, useRef, type Dispatch } from 'react';
+import { fetchWeatherByCoords } from '../api/weatherApi';
+import type { LocationsAction, SavedLocation } from '../types/weather';
 
 function abortRemovedControllers(
   controllers: Map<string, AbortController>,
@@ -33,7 +33,7 @@ function startLocationFetch(
     .then((weather) => {
       if (!controller.signal.aborted) {
         dispatch({
-          type: "fetchSucceeded",
+          type: 'fetchSucceeded',
           payload: { id: location.id, weather },
         });
       }
@@ -41,20 +41,16 @@ function startLocationFetch(
     .catch((error: unknown) => {
       if (!controller.signal.aborted) {
         dispatch({
-          type: "fetchFailed",
+          type: 'fetchFailed',
           payload: {
             id: location.id,
-            error:
-              error instanceof Error
-                ? error.message
-                : "Could not load weather.",
+            error: error instanceof Error ? error.message : 'Could not load weather.',
           },
         });
       }
     })
     .finally(() => {
-      if (controllers.get(location.id) === controller)
-        controllers.delete(location.id);
+      if (controllers.get(location.id) === controller) controllers.delete(location.id);
     });
 }
 
@@ -67,14 +63,12 @@ export function useLocationsRefetch(
   useEffect(() => {
     const controllers = controllersRef.current;
     const loadingIds = new Set(
-      locations
-        .filter((location) => location.status === "loading")
-        .map((location) => location.id),
+      locations.filter((location) => location.status === 'loading').map((location) => location.id),
     );
 
     abortRemovedControllers(controllers, loadingIds);
     for (const location of locations) {
-      if (location.status === "loading") {
+      if (location.status === 'loading') {
         startLocationFetch(location, controllers, dispatch);
       }
     }

@@ -1,17 +1,18 @@
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer } from 'react';
 
-import { WeatherDashboard } from "./components/WeatherDashboard";
-import { useLocalStorage } from "./hooks/useLocalStorage";
-import { useLocationsRefetch } from "./hooks/useLocationsRefetch";
-import { useWeatherSearch } from "./hooks/useWeatherSearch";
-import { useWeatherDashboardActions } from "./hooks/useWeatherDashboardActions";
-import { initLocationsState, locationsReducer } from "./state/locationsReducer";
-import type { SavedLocation } from "./types/weather";
+import { WeatherDashboard } from './components/WeatherDashboard';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { useLocationsRefetch } from './hooks/useLocationsRefetch';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+import { useWeatherDashboardActions } from './hooks/useWeatherDashboardActions';
+import { initLocationsState, locationsReducer } from './state/locationsReducer';
+import type { SavedLocation } from './types/weather';
 
 export function App() {
-  const [persistedLocations, setPersistedLocations] = useLocalStorage<
-    SavedLocation[]
-  >("saved-locations", []);
+  const [persistedLocations, setPersistedLocations] = useLocalStorage<SavedLocation[]>(
+    'saved-locations',
+    [],
+  );
   const [locations, dispatch] = useReducer(
     locationsReducer,
     persistedLocations,
@@ -19,11 +20,7 @@ export function App() {
   );
   const weatherSearch = useWeatherSearch();
   const cancelRefetch = useLocationsRefetch(locations, dispatch);
-  const actions = useWeatherDashboardActions(
-    dispatch,
-    weatherSearch,
-    cancelRefetch,
-  );
+  const actions = useWeatherDashboardActions(dispatch, weatherSearch, cancelRefetch);
 
   useEffect(() => {
     setPersistedLocations(locations);

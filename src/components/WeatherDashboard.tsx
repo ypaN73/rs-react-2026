@@ -1,8 +1,8 @@
-import { SearchBar } from "./SearchBar";
-import { SavedLocations } from "./SavedLocations";
-import { WeatherCard } from "./WeatherCard";
-import type { CityWeather } from "../api/weatherApi";
-import type { SavedLocation, Units } from "../types/weather";
+import { SearchBar } from './SearchBar';
+import { SavedLocations } from './SavedLocations';
+import { WeatherCard } from './WeatherCard';
+import type { CityWeather } from '../api/weatherApi';
+import type { SavedLocation, Units } from '../types/weather';
 
 interface WeatherDashboardProps {
   locations: SavedLocation[];

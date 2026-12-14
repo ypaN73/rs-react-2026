@@ -28,8 +28,17 @@ export interface CityWeather {
   weather: WeatherData;
 }
 
+async function parseJson<T>(response: Response): Promise<T> {
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new Error('Invalid response from weather service. Please try again.');
+  }
+}
+
 async function fetchLocation(city: string, signal: AbortSignal): Promise<GeocodingResult> {
-  const url = new URL('https://open-meteo.com');
+  const host = 'geocoding-api.open-meteo.com';
+  const url = new URL(`https://${host}/v1/search`);
   url.searchParams.set('name', city.trim());
   url.searchParams.set('count', '1');
   url.searchParams.set('language', 'en');
@@ -37,13 +46,13 @@ async function fetchLocation(city: string, signal: AbortSignal): Promise<Geocodi
 
   const response = await fetch(url, { signal });
   if (!response.ok) {
-    throw new Error('Не удалось найти город. Попробуйте другой запрос.');
+    throw new Error('Could not search for the city. Please try again.');
   }
 
-  const data = (await response.json()) as GeocodingResponse;
+  const data = await parseJson<GeocodingResponse>(response);
   const location = data.results?.[0];
   if (!location) {
-    throw new Error('Город не найден. Проверьте название и попробуйте ещё раз.');
+    throw new Error('City not found. Check the spelling and try again.');
   }
   return location;
 }
@@ -54,7 +63,8 @@ async function fetchForecast(
   units: Units,
   signal: AbortSignal,
 ): Promise<CurrentWeather> {
-  const url = new URL('https://open-meteo.com');
+  const host = 'api.open-meteo.com';
+  const url = new URL(`https://${host}/v1/forecast`);
   url.searchParams.set('latitude', String(latitude));
   url.searchParams.set('longitude', String(longitude));
   url.searchParams.set('current', 'temperature_2m,weather_code');
@@ -62,12 +72,12 @@ async function fetchForecast(
 
   const response = await fetch(url, { signal });
   if (!response.ok) {
-    throw new Error('Не удалось загрузить погоду. Попробуйте ещё раз.');
+    throw new Error('Could not load weather. Please try again.');
   }
 
-  const data = (await response.json()) as ForecastResponse;
+  const data = await parseJson<ForecastResponse>(response);
   if (!data.current) {
-    throw new Error('Сервис не вернул данные о погоде. Попробуйте ещё раз.');
+    throw new Error('Weather service returned no current data.');
   }
   return data.current;
 }

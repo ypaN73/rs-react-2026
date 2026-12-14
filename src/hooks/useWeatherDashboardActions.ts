@@ -1,6 +1,6 @@
-import type { Dispatch } from "react";
-import type { CityWeather } from "../api/weatherApi";
-import type { LocationsAction, Units } from "../types/weather";
+import type { Dispatch } from 'react';
+import type { CityWeather } from '../api/weatherApi';
+import type { LocationsAction, Units } from '../types/weather';
 
 interface SearchState {
   result: CityWeather | null;
@@ -17,7 +17,7 @@ export function useWeatherDashboardActions(
 
     const result = search.result;
     dispatch({
-      type: "add",
+      type: 'add',
       payload: {
         id: `${result.latitude}:${result.longitude}`,
         name: result.name,
@@ -25,18 +25,18 @@ export function useWeatherDashboardActions(
         longitude: result.longitude,
         units: search.units,
         weather: result.weather,
-        status: "success",
+        status: 'success',
       },
     });
   }
 
   function handleRefetch(locationId: string) {
-    dispatch({ type: "fetchStarted", payload: { id: locationId } });
+    dispatch({ type: 'fetchStarted', payload: { id: locationId } });
   }
 
   function handleRemove(locationId: string) {
     cancelRefetch(locationId);
-    dispatch({ type: "remove", payload: { id: locationId } });
+    dispatch({ type: 'remove', payload: { id: locationId } });
   }
 
   return { handleSave, handleRefetch, handleRemove };

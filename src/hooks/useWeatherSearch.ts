@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { fetchWeatherForCity, type CityWeather } from "../api/weatherApi";
-import type { Units } from "../types/weather";
+import { useEffect, useRef, useState } from 'react';
+import { fetchWeatherForCity, type CityWeather } from '../api/weatherApi';
+import type { Units } from '../types/weather';
 
 interface SearchRequest {
   city: string;
@@ -17,9 +17,7 @@ interface WeatherSearchResult {
 }
 
 export function useWeatherSearch(): WeatherSearchResult {
-  const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(
-    null,
-  );
+  const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
   const [result, setResult] = useState<CityWeather | null>(null);
   const [units, setUnits] = useState<Units | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -42,11 +40,7 @@ export function useWeatherSearch(): WeatherSearchResult {
         if (!controller.signal.aborted) setResult(nextResult);
       } catch (caughtError) {
         if (!controller.signal.aborted) {
-          setError(
-            caughtError instanceof Error
-              ? caughtError.message
-              : "Could not load weather.",
-          );
+          setError(caughtError instanceof Error ? caughtError.message : 'Could not load weather.');
         }
       } finally {
         if (!controller.signal.aborted) setIsSearching(false);
