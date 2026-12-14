@@ -111,3 +111,19 @@
 - **Decision & justification:** `SearchBar` owns controlled `cityInput` and `units` state and submits both values. `App` owns `searchRequest` with `city`, `units`, and `requestId`, plus `searchResult`, `isSearching`, and `searchError`, so repeated submissions can retrigger the effect and stale requests can be aborted.
 - **Concepts explained:** Controlled inputs keep form values in React state; `requestId` distinguishes identical repeated submissions, allowing `useEffect` dependencies to rerun the fetch.
 - **TODO:** Implement `SearchBar`, then integrate its submit callback with the search effect and add tests for input, units, and submit behavior.
+
+## 2026-12-14 — WeatherCard component
+
+- **Did:** Created `src/components/WeatherCard.tsx` for search results, with city name, temperature, weather-code description, and save-button state.
+- **Options considered:** Rendering the API temperature directly versus converting cached Celsius into imperial Fahrenheit in the component.
+- **Decision & justification:** WeatherCard converts Celsius to Fahrenheit for `imperial` units and labels the result with `°C` or `°F`; the save button is disabled and relabeled when `isSaved` is true.
+- **Concepts explained:** Props keep the presentation component independent of state management, and a disabled button prevents duplicate saves.
+- **TODO:** Test weather-code descriptions and save-button behavior, then integrate WeatherCard into `App`.
+
+## 2026-12-14 — Weather formatting and saved-locations UI
+
+- **Did:** Prepared to extract weather formatting helpers and create `src/components/SavedLocations.tsx` for the saved-location list.
+- **Options considered:** Formatting temperature separately from labels versus returning one formatted temperature string; displaying status inline in each card versus separate status components.
+- **Decision & justification:** Export `getWeatherDescription(code)` and `formatTemperature(tempC, units)` from `src/utils/weatherFormat.ts`. Keep status rendering in each `SavedLocation` item in `SavedLocations`, with `onRefetch(id)` and `onRemove(id)` callbacks passed by props.
+- **Concepts explained:** Shared pure formatting helpers avoid duplicated Celsius/Fahrenheit and weather-code logic; presentational components receive data and callbacks rather than owning fetch or persistence state.
+- **TODO:** Replace duplicate formatting in `WeatherCard`, implement saved cards for loading/error/weather states, and add focused component tests.
