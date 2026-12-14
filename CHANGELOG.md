@@ -215,3 +215,19 @@
 - **Decision & justification:** Tests assert normal rendering, visible fallback text, mocked `console.error` calls, trigger-induced failure, and successful retry. They avoid inspecting internal `hasError` state.
 - **Concepts explained:** RTL verifies the boundary from the user-visible contract; a mocked `console.error` preserves clean test output while proving logging behavior.
 - **TODO:** Run coverage, add remaining component/hook/API tests for Feature 8 thresholds, and prepare final build/deployment checks.
+
+## 2026-12-14 — Final App behavior tests
+
+- **Did:** Replaced the App smoke test scope with behavior tests for search, units, API errors, persistence, refetch, and removal.
+- **Options considered:** Mocking fetch with `vi.spyOn(globalThis, 'fetch')` versus network/MSW mocks; asserting implementation state versus visible RTL behavior.
+- **Decision & justification:** Mock all fetch calls at the browser API boundary with `vi`, use RTL/userEvent for visible interactions, and assert localStorage plus rendered user outcomes. Tests cover metric/imperial search, loading/error states, save/refetch/remove, refetch failure, and reload restoration.
+- **Concepts explained:** Fetch mocking prevents external network access, while behavior assertions verify the UI contract instead of hook internals. localStorage setup/cleanup keeps each test isolated.
+- **TODO:** Implement the App test suite, run Vitest coverage, and fix any uncovered requirement gaps or threshold failures.
+
+## 2026-12-14 — App tests and coverage passed
+
+- **Did:** Updated `src/App.test.tsx` with fetch-mocked App behavior tests and ran the full test suite and coverage.
+- **Options considered:** Mocking fetch at the browser API boundary versus MSW/network mocks, and asserting UI behavior versus implementation state.
+- **Decision & justification:** Used `vi.spyOn(globalThis, 'fetch')` and RTL/userEvent to verify metric/imperial search, loading and API alerts, save/refetch/remove behavior, refetch failure, and localStorage restoration. The full suite passed and coverage met the task thresholds.
+- **Concepts explained:** Fetch boundaries keep tests offline and deterministic; remounting or checking persisted data verifies the storage contract without coupling tests to reducer internals.
+- **TODO:** Run a final build/deployment check and add the live link to the Pull Request description.
